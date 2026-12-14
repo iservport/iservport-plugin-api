@@ -1,7 +1,7 @@
 import sbt._
 
 ThisBuild / organization := "com.iservport"
-ThisBuild / version := "0.2.0"
+ThisBuild / version := "0.3.0-SNAPSHOT"
 
 lazy val root = (project in file("."))
   .settings(

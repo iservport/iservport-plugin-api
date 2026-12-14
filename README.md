@@ -41,7 +41,7 @@ to the consuming project's `build.sbt`:
 resolvers += "Iservport GitHub Packages" at
   "https://maven.pkg.github.com/iservport/iservport-plugin-api"
 
-libraryDependencies += "com.iservport" % "iservport-plugin-api" % "0.2.0"
+libraryDependencies += "com.iservport" % "iservport-plugin-api" % "0.2.1"
 
 credentials += Credentials(
   "GitHub Package Registry",
@@ -163,3 +163,21 @@ or Sicredi wire models are included. Existing `connection.use` authorization may
 be retained during a staged migration; granular operation grants require explicit
 scope changes and acceptance. The new SPI does not bypass generic invocation
 guards, implement an invoice lifecycle, or change batch orchestration.
+
+## Operation configuration (0.3.0-SNAPSHOT)
+
+`PluginOperationConfiguration` stores `{schema,schemaVersion,options}`. An installed adapter may
+implement the optional `PluginOperationConfigurationSupport` to expose an operation descriptor
+and validate values locally. `PluginOperationConfigurationDescriptor` carries draft-07 JSON Schema,
+ordered declarative `uiSchema.fields` hints and `translations[locale][key]`. It is independent of
+Formly, Finance persistence, instance configuration and credential schemas. Metadata grants no authority.
+
+The initial UI vocabulary uses property, control (checkbox/select/text/number/textarea), labelKey,
+helpKey and optionLabelPrefix. Configuration values are persisted separately from these descriptors.
+The schema version describes the document format; the host's entity version still controls edits.
+
+Bank adapters can override additive `BankChargePlugin.configurationPreparation` and
+`configurationDocumentSpecies` methods. Preparation runs only in the host's authorized credential
+callback and returns nonsecret existing SPI types; it never performs bank I/O. Unsupported adapters
+retain their existing methods and reject this optional path. Hosts persist accepted configuration,
+connection and prepared payload before dispatch and retain exact historical inputs on replay.
